@@ -6,7 +6,7 @@
 #include <Nazara/Graphics/Graphics.hpp>
 #include <Nazara/Graphics/Material.hpp>
 #include <Nazara/Graphics/MaterialSettings.hpp>
-#include <Nazara/Graphics/PredefinedShaderStructs.hpp>
+#include <Nazara/Graphics/ReflectedShader/ViewerData.hpp>
 #include <Nazara/Renderer/GpuCommandBufferBuilder.hpp>
 #include <Nazara/Renderer/GpuResources.hpp>
 #include <Nazara/Renderer/GpuUploadPool.hpp>
@@ -28,7 +28,7 @@ namespace Nz
 	m_farPlane(-1.f),
 	m_nearPlane(-1.f)
 	{
-		m_viewerDataBuffer = Graphics::Instance()->GetGpuDevice()->InstantiateBuffer(PredefinedViewerOffsets.totalSize, BufferUsage::UniformBuffer | BufferUsage::DeviceLocal);
+		m_viewerDataBuffer = Graphics::Instance()->GetGpuDevice()->InstantiateBuffer(ShaderReflect::ViewerDataStorage::Size, BufferUsage::UniformBuffer | BufferUsage::DeviceLocal);
 		m_viewerDataBuffer->UpdateDebugName("Viewer data");
 	}
 
@@ -37,19 +37,24 @@ namespace Nz
 		if (!m_dataInvalidated)
 			return;
 
-		constexpr auto& viewerDataOffsets = PredefinedViewerOffsets;
+		auto& allocation = renderResources.GetUploadPool().Allocate(ShaderReflect::ViewerDataStorage::Size);
 
-		auto& allocation = renderResources.GetUploadPool().Allocate(viewerDataOffsets.totalSize);
-		AccessByOffset<Vector3f&>(allocation.mappedPtr, viewerDataOffsets.eyePositionOffset) = m_eyePosition;
-		AccessByOffset<Vector2f&>(allocation.mappedPtr, viewerDataOffsets.invTargetSizeOffset) = 1.f / m_targetSize;
-		AccessByOffset<Vector2f&>(allocation.mappedPtr, viewerDataOffsets.targetSizeOffset) = m_targetSize;
+		ShaderReflect::ViewerDataView viewerData(allocation.mappedPtr);
+		viewerData.eyePosition() = m_eyePosition;
+		viewerData.invRenderTargetSize() = 1.0f / m_targetSize;
+		viewerData.renderTargetSize() = m_targetSize;
 
-		AccessByOffset<Matrix4f&>(allocation.mappedPtr, viewerDataOffsets.invProjMatrixOffset) = m_invProjectionMatrix;
-		AccessByOffset<Matrix4f&>(allocation.mappedPtr, viewerDataOffsets.invViewMatrixOffset) = m_invViewMatrix;
-		AccessByOffset<Matrix4f&>(allocation.mappedPtr, viewerDataOffsets.invViewProjMatrixOffset) = m_invViewProjMatrix;
-		AccessByOffset<Matrix4f&>(allocation.mappedPtr, viewerDataOffsets.projMatrixOffset) = m_projectionMatrix;
-		AccessByOffset<Matrix4f&>(allocation.mappedPtr, viewerDataOffsets.viewProjMatrixOffset) = m_viewProjMatrix;
-		AccessByOffset<Matrix4f&>(allocation.mappedPtr, viewerDataOffsets.viewMatrixOffset) = m_viewMatrix;
+		viewerData.invProjectionMatrix() = m_invProjectionMatrix;
+		viewerData.invViewMatrix() = m_invViewMatrix;
+		viewerData.invViewProjMatrix() = m_invViewProjMatrix;
+		viewerData.projectionMatrix() = m_projectionMatrix;
+		viewerData.viewProjMatrix() = m_viewProjMatrix;
+		viewerData.viewMatrix() = m_viewMatrix;
+
+		viewerData.nearPlane() = m_nearPlane;
+		viewerData.farPlane() = m_farPlane;
+
+		viewerData.frustumPlanes()
 
 		float* frustumPlanesPtr = AccessByOffset<float*>(allocation.mappedPtr, viewerDataOffsets.frustumPlaneOffset);
 		static_assert(sizeof(Planef) == 4 * sizeof(float));

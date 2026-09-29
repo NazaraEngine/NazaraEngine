@@ -1,0 +1,94 @@
+{
+	"structs": [
+		{
+			"name": "DrawIndirectCommand",
+			"structIndex": 0,
+			"layout": "std430",
+			"size": 16,
+			"alignment": 4,
+			"members": [
+				{
+					"name": "vertexCount",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "u32"
+					},
+					"offset": 0
+				},
+				{
+					"name": "instanceCount",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "u32"
+					},
+					"offset": 4
+				},
+				{
+					"name": "firstVertex",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "u32"
+					},
+					"offset": 8
+				},
+				{
+					"name": "firstInstance",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "u32"
+					},
+					"offset": 12
+				}
+			]
+		},
+		{
+			"name": "DrawIndexedIndirectCommand",
+			"structIndex": 1,
+			"layout": "std430",
+			"size": 20,
+			"alignment": 4,
+			"members": [
+				{
+					"name": "indexCount",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "u32"
+					},
+					"offset": 0
+				},
+				{
+					"name": "instanceCount",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "u32"
+					},
+					"offset": 4
+				},
+				{
+					"name": "firstIndex",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "u32"
+					},
+					"offset": 8
+				},
+				{
+					"name": "vertexOffset",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "i32"
+					},
+					"offset": 12
+				},
+				{
+					"name": "firstInstance",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "u32"
+					},
+					"offset": 16
+				}
+			]
+		}
+	]
+}

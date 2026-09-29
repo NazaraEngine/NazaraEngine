@@ -1,0 +1,130 @@
+{
+	"structs": [
+		{
+			"name": "ViewerData",
+			"structIndex": 0,
+			"layout": "std140",
+			"size": 516,
+			"alignment": 16,
+			"members": [
+				{
+					"name": "projectionMatrix",
+					"type": {
+						"kind": "matrix",
+						"columnCount": 4,
+						"rowCount": 4,
+						"cellType": "f32"
+					},
+					"offset": 0
+				},
+				{
+					"name": "invProjectionMatrix",
+					"type": {
+						"kind": "matrix",
+						"columnCount": 4,
+						"rowCount": 4,
+						"cellType": "f32"
+					},
+					"offset": 64
+				},
+				{
+					"name": "viewMatrix",
+					"type": {
+						"kind": "matrix",
+						"columnCount": 4,
+						"rowCount": 4,
+						"cellType": "f32"
+					},
+					"offset": 128
+				},
+				{
+					"name": "invViewMatrix",
+					"type": {
+						"kind": "matrix",
+						"columnCount": 4,
+						"rowCount": 4,
+						"cellType": "f32"
+					},
+					"offset": 192
+				},
+				{
+					"name": "viewProjMatrix",
+					"type": {
+						"kind": "matrix",
+						"columnCount": 4,
+						"rowCount": 4,
+						"cellType": "f32"
+					},
+					"offset": 256
+				},
+				{
+					"name": "invViewProjMatrix",
+					"type": {
+						"kind": "matrix",
+						"columnCount": 4,
+						"rowCount": 4,
+						"cellType": "f32"
+					},
+					"offset": 320
+				},
+				{
+					"name": "frustumPlanes",
+					"type": {
+						"kind": "array",
+						"length": 6,
+						"isWrapped": false,
+						"innerType": {
+							"kind": "vector",
+							"dims": 4,
+							"baseType": "f32"
+						}
+					},
+					"offset": 384
+				},
+				{
+					"name": "renderTargetSize",
+					"type": {
+						"kind": "vector",
+						"dims": 2,
+						"baseType": "f32"
+					},
+					"offset": 480
+				},
+				{
+					"name": "invRenderTargetSize",
+					"type": {
+						"kind": "vector",
+						"dims": 2,
+						"baseType": "f32"
+					},
+					"offset": 488
+				},
+				{
+					"name": "eyePosition",
+					"type": {
+						"kind": "vector",
+						"dims": 3,
+						"baseType": "f32"
+					},
+					"offset": 496
+				},
+				{
+					"name": "nearPlane",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "f32"
+					},
+					"offset": 508
+				},
+				{
+					"name": "farPlane",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "f32"
+					},
+					"offset": 512
+				}
+			]
+		}
+	]
+}

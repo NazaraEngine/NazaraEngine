@@ -9,25 +9,29 @@ local primitiveToType = {
 
 local typeDecoder
 
-local function DecodeType(typeData)
+local function DecodeType(typeData, reflectedShader)
 	local decoder = typeDecoder[typeData.kind]
 	if not decoder then
 		print("unknown kind " .. typeData.kind)
 		os.raise("unknown kind " .. typeData.kind)
 	end
-	return decoder(typeData)
+	return decoder(typeData, reflectedShader)
 end
 
 typeDecoder = {
-	array = function (typeData)
-		return string.format("std::array<%s, %u>", DecodeType(typeData.innerType), typeData.length)
+	array = function (typeData, reflectedShader)
+		return string.format("std::array<%s, %u>", DecodeType(typeData.innerType, reflectedShader), typeData.length)
 	end,
-	dynArray = function (typeData)
-		return DecodeType(typeData.innerType) .. "*"
+	dynArray = function (typeData, reflectedShader)
+		return DecodeType(typeData.innerType, reflectedShader) .. "*"
 	end,
 	matrix = function (typeData)
 		--assert(typeData.cellType == "f32")
-		return string.format("nzsl::Matrix%ux%u%s", typeData.columnCount, typeData.rowCount, typeData.cellType)
+		if typeData.columnCount == typeData.rowCount then
+			return string.format("nzsl::Matrix%u%s", typeData.columnCount, typeData.cellType)
+		else
+			return string.format("nzsl::Matrix<%s, %u, %u>", assert(primitiveToType[typeData.cellType], "unknown matrix cell type"), typeData.columnCount, typeData.rowCount)
+		end
 	end,
 	primitive = function (typeData)
 		local typeStr = primitiveToType[typeData.primitiveType]
@@ -36,7 +40,19 @@ typeDecoder = {
 		end
 		return typeStr
 	end,
-	struct = function (typeData)
+	struct = function (typeData, reflectedShader)
+		local struct
+		for _, reflectedStruct in pairs(reflectedShader.structs) do
+			if reflectedStruct.structIndex == typeData.index then
+				struct = reflectedStruct
+				break
+			end
+		end
+		if not struct then
+			print("struct unhandled")
+			os.raise("struct unhandled")
+		end
+		return struct.name .. "Storage"
 	end,
 	vector = function (typeData)
 		return string.format("nzsl::Vector%u%s", typeData.dims, typeData.baseType)
@@ -93,14 +109,15 @@ task("reflect-shaders")
 				table.insert(args, "--reflect=" .. structName)
 			end
 			local filePathWithoutExt = "src/Nazara/" .. reflectData.moduleName .. "/" .. reflectData.folder .. "/" .. reflectData.fileName
-			table.insert(args, "src/Nazara/" .. reflectData.moduleName .. "/" .. reflectData.folder .. "/" .. reflectData.fileName .. ".nzsl")
+			local targetFile = "include/Nazara/" .. reflectData.moduleName .. "/ReflectedShader/" .. reflectData.fileName .. ".hpp"
+			table.insert(args, filePathWithoutExt .. ".nzsl")
 
 			os.vrunv(nzslc, args, { envs = envs })
 			local reflectedShader = json.loadfile(filePathWithoutExt .. ".nzsl.json")
 
-			local header, err = io.open(filePathWithoutExt .. ".hpp", "w+")
+			local header, err = io.open(targetFile, "w+")
 			if (not header) then
-				error("Failed to create header file (" .. v.Target .. "): " .. err)
+				error("Failed to create header file (" .. targetFile .. "): " .. err)
 			end
 
 			local fileReplacements = {
@@ -141,7 +158,7 @@ task("reflect-shaders")
 					local fieldReplacements = debug.setmetatable({
 						FIELD_NAME = fieldData.name,
 						FIELD_OFFSET = string.format("%u", fieldData.offset),
-						FIELD_TYPE = DecodeType(fieldData.type)
+						FIELD_TYPE = DecodeType(fieldData.type, reflectedShader)
 					}, { __index = structReplacements })
 
 					local fieldReplacer = function (kw)
@@ -194,8 +211,8 @@ classHeaderTemplate = [[
 ]]
 
 fieldTemplate = [[
-			%FIELD_TYPE%& %FIELD_NAME%() { return *std::launder(reinterpret_cast<%FIELD_TYPE%*>(&m_ptr[%FIELD_OFFSET%])); }
-			const %FIELD_TYPE%& %FIELD_NAME%() const { return *std::launder(reinterpret_cast<const %FIELD_TYPE%*>(&m_ptr[%FIELD_OFFSET%])); }
+			%FIELD_TYPE%& %FIELD_NAME%() { return *std::launder(reinterpret_cast<%FIELD_TYPE%*>(&m_basePtr[%FIELD_OFFSET%])); }
+			const %FIELD_TYPE%& %FIELD_NAME%() const { return *std::launder(reinterpret_cast<const %FIELD_TYPE%*>(&m_basePtr[%FIELD_OFFSET%])); }
 
 ]]
 

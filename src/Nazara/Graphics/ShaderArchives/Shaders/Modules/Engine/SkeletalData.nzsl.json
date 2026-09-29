@@ -1,0 +1,28 @@
+{
+	"structs": [
+		{
+			"name": "SkeletalData",
+			"structIndex": 0,
+			"layout": "std140",
+			"size": 16384,
+			"alignment": 16,
+			"members": [
+				{
+					"name": "jointMatrices",
+					"type": {
+						"kind": "array",
+						"length": 256,
+						"isWrapped": false,
+						"innerType": {
+							"kind": "matrix",
+							"columnCount": 4,
+							"rowCount": 4,
+							"cellType": "f32"
+						}
+					},
+					"offset": 0
+				}
+			]
+		}
+	]
+}

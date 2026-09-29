@@ -1,0 +1,84 @@
+{
+	"structs": [
+		{
+			"name": "DirectionalLight",
+			"structIndex": 0,
+			"layout": "std430",
+			"size": 40,
+			"alignment": 16,
+			"members": [
+				{
+					"name": "color",
+					"type": {
+						"kind": "vector",
+						"dims": 3,
+						"baseType": "f32"
+					},
+					"offset": 0
+				},
+				{
+					"name": "direction",
+					"type": {
+						"kind": "vector",
+						"dims": 3,
+						"baseType": "f32"
+					},
+					"offset": 16
+				},
+				{
+					"name": "ambientFactor",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "f32"
+					},
+					"offset": 28
+				},
+				{
+					"name": "diffuseFactor",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "f32"
+					},
+					"offset": 32
+				},
+				{
+					"name": "shadowIndex",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "u32"
+					},
+					"offset": 36
+				}
+			]
+		},
+		{
+			"name": "DirectionalLights",
+			"structIndex": 1,
+			"layout": "std430",
+			"size": 64,
+			"alignment": 16,
+			"members": [
+				{
+					"name": "lightCount",
+					"type": {
+						"kind": "primitive",
+						"primitiveType": "u32"
+					},
+					"offset": 0
+				},
+				{
+					"name": "lights",
+					"type": {
+						"kind": "dynArray",
+						"isWrapped": false,
+						"innerType": {
+							"kind": "struct",
+							"index": 0
+						}
+					},
+					"offset": 16
+				}
+			]
+		}
+	]
+}

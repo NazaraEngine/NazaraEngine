@@ -1,0 +1,23 @@
+{
+	"structs": [
+		{
+			"name": "ViewerData",
+			"structIndex": 0,
+			"layout": "std140",
+			"size": 64,
+			"alignment": 16,
+			"members": [
+				{
+					"name": "viewProjMatrix",
+					"type": {
+						"kind": "matrix",
+						"columnCount": 4,
+						"rowCount": 4,
+						"cellType": "f32"
+					},
+					"offset": 0
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,33 @@
+{
+	"structs": [
+		{
+			"name": "InstanceData",
+			"structIndex": 0,
+			"layout": "std430",
+			"size": 128,
+			"alignment": 16,
+			"members": [
+				{
+					"name": "worldMatrix",
+					"type": {
+						"kind": "matrix",
+						"columnCount": 4,
+						"rowCount": 4,
+						"cellType": "f32"
+					},
+					"offset": 0
+				},
+				{
+					"name": "invWorldMatrix",
+					"type": {
+						"kind": "matrix",
+						"columnCount": 4,
+						"rowCount": 4,
+						"cellType": "f32"
+					},
+					"offset": 64
+				}
+			]
+		}
+	]
+}
