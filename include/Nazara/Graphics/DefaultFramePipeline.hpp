@@ -194,6 +194,7 @@ namespace Nz
 				bool pendingDestruction = false;
 
 				NazaraSlot(AbstractViewer, OnRenderMaskUpdated, onRenderMaskUpdated);
+				NazaraSlot(PipelineViewer, OnPipelinePassesUpdated, onPipelinePassesUpdated);
 				NazaraSlot(TransferInterface, OnTransferRequired, onTransferRequired);
 			};
 
@@ -201,6 +202,7 @@ namespace Nz
 			std::unordered_map<const RenderTarget*, RenderTargetData> m_renderTargets;
 			std::unordered_map<MaterialInstance*, MaterialInstanceData*> m_materialInstances;
 			std::vector<std::unique_ptr<ElementRendererData>> m_elementRendererData;
+			std::vector<std::unique_ptr<FramePipelinePass>> m_deletedPasses;
 			std::vector<std::unique_ptr<RenderQueue>> m_renderQueues;
 			std::vector<std::size_t> m_directionalLightEntriesToIndices;
 			std::vector<std::size_t> m_directionalShadowEntriesToIndices;

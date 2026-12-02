@@ -63,6 +63,7 @@ namespace Nz
 			inline void UpdateClearDepth(float depth);
 			inline void UpdateFOV(DegreeAnglef fov);
 			inline void UpdateNearFarPlanes(float nearPlane, float farPlane);
+			inline void UpdatePipelinePasses(std::shared_ptr<PipelinePassList> pipelinePasses);
 			inline void UpdateProjectionType(ProjectionType projectionType);
 			inline void UpdateRenderMask(UInt32 renderMask);
 			inline void UpdateRenderOrder(Int32 renderOrder);
