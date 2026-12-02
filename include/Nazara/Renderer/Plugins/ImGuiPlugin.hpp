@@ -53,6 +53,15 @@ namespace Nz
 
 			ImGuiPlugin& operator=(const ImGuiPlugin&) = delete;
 			ImGuiPlugin& operator=(ImGuiPlugin&&) = delete;
+
+			static inline ImGuiPlugin* Instance();
+
+		protected:
+			NAZARA_RENDERER_API bool ActivateImpl() override;
+			NAZARA_RENDERER_API void DeactivateImpl() override;
+
+		private:
+			NAZARA_RENDERER_API static ImGuiPlugin* s_instance;
 	};
 
 #ifdef NAZARA_PLUGINS_STATIC

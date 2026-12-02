@@ -4,4 +4,8 @@
 
 namespace Nz
 {
+	inline ImGuiPlugin* ImGuiPlugin::Instance()
+	{
+		return s_instance;
+	}
 }
