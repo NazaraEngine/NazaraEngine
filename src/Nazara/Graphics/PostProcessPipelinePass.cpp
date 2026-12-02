@@ -185,23 +185,14 @@ namespace Nz
 		params.modeAlpha = DecodeBlendEquation("ModeAlpha", params.modeAlpha);
 		params.modeColor = DecodeBlendEquation("ModeColor", params.modeColor);
 
-		Result<bool, ParameterList::Error> blendingResult = parameters.GetBooleanParameter("Blending"); //< will convert
+		Result<bool, ParameterList::Error> blendingResult = parameters.GetBooleanParameter("Blending", false); //< will convert
 		if (blendingResult.IsOk())
 			params.blending = blendingResult.GetValue();
 
 		// InputCount
-		Result<std::string_view, ParameterList::Error> inputCountResult = parameters.GetStringViewParameter("InputCount");
+		Result<long long, ParameterList::Error> inputCountResult = parameters.GetIntegerParameter("InputCount", false); //< will convert
 		if (inputCountResult.IsOk())
-		{
-			std::string_view inputCountStr = inputCountResult.GetValue();
-
-			long long inputCount;
-			std::from_chars(inputCountStr.data(), inputCountStr.data() + inputCountStr.size(), inputCount);
-			if (auto pidParse = std::from_chars(inputCountStr.data(), inputCountStr.data() + inputCountStr.size(), inputCount); pidParse.ec != std::errc())
-				throw std::runtime_error("PostProcessPipelinePass InputCount is invalid");
-
-			params.inputCount = SafeCaster(inputCount);
-		}
+			params.inputCount = SafeCaster(inputCountResult.GetValue());
 
 		// Shader
 		Result<std::string, ParameterList::Error> shaderResult = parameters.GetStringParameter("Shader");
