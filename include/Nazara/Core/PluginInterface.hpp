@@ -40,10 +40,11 @@ namespace Nz
 			PluginInterface& operator=(const PluginInterface&) = delete;
 			PluginInterface& operator=(PluginInterface&&) = delete;
 
-		private:
+		protected:
 			virtual bool ActivateImpl() = 0;
 			virtual void DeactivateImpl() = 0;
 
+		private:
 			bool m_isActive;
 	};
 

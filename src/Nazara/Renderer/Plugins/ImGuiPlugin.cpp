@@ -3,7 +3,23 @@
 // For conditions of distribution and use, see copyright notice in Export.hpp
 
 #include <Nazara/Renderer/Plugins/ImGuiPlugin.hpp>
+#include <NazaraUtils/Assert.hpp>
 
 namespace Nz
 {
+	bool ImGuiPlugin::ActivateImpl()
+	{
+		NazaraAssertMsg(!s_instance, "ImGuiPlugin is already activated");
+		s_instance = this;
+
+		return true;
+	}
+
+	void ImGuiPlugin::DeactivateImpl()
+	{
+		NazaraAssertMsg(s_instance, "ImGuiPlugin is already deactivated");
+		s_instance = nullptr;
+	}
+
+	ImGuiPlugin* ImGuiPlugin::s_instance = nullptr;
 }
