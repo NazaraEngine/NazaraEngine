@@ -1,7 +1,7 @@
 option("ffmpeg", { description = "Build FFmpeg plugin", default = false, category = "Plugins" })
 
 if has_config("ffmpeg") then
-	add_requires("ffmpeg", { configs = { asan = false, gpl = false, vs_runtime = "MD" } }) -- runtime is not used since FFmpeg is a C library
+	add_requires("ffmpeg", { configs = { asan = false, gpl = false, runtime = "MD" } }) -- runtime is not used since FFmpeg is a C library
 
 	target("PluginFFmpeg")
 		set_group("Plugins")
