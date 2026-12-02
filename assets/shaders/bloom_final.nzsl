@@ -6,9 +6,7 @@ import ViewerData from Engine.ViewerData;
 
 external
 {
-	[set(0), binding(0)] viewerData: uniform[ViewerData],
-	//[set(0), binding(1)] colorTexture: sampler2D[f32],
-	[set(0), binding(2)] bloomTexture: sampler2D[f32],
+	[set(0), binding(0)] bloomTexture: sampler2D[f32],
 }
 
 struct FragOut
@@ -20,7 +18,7 @@ struct FragOut
 fn main(input: VertOut) -> FragOut
 {	
 	let output: FragOut;
-	output.color = /*colorTexture.Sample(fragcoord) + */bloomTexture.Sample(input.uv);
+	output.color = bloomTexture.Sample(input.uv);
 
 	return output;
 }

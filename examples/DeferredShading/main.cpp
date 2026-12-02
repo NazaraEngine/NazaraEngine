@@ -439,18 +439,6 @@ int main(int argc, char* argv[])
 	Nz::GpuPipelineLayoutInfo bloomBlendPipelineLayoutInfo;
 	bloomBlendPipelineLayoutInfo.bindings.push_back({
 		0, 0, 1,
-		Nz::ShaderBindingType::UniformBuffer,
-		nzsl::ShaderStageType_All
-	});
-
-	/*bloomBlendPipelineLayoutInfo.bindings.push_back({
-		0, 1, 1,
-		Nz::ShaderBindingType::Texture,
-		nzsl::ShaderStageType::Fragment,
-	});*/
-
-	bloomBlendPipelineLayoutInfo.bindings.push_back({
-		0, 2, 1,
 		Nz::ShaderBindingType::Sampler,
 		nzsl::ShaderStageType::Fragment,
 	});
@@ -1386,20 +1374,6 @@ int main(int argc, char* argv[])
 				bloomBlendShaderBinding[i]->Update({
 					{
 						0,
-						Nz::ShaderBinding::UniformBufferBinding {
-							viewerInstance->GetViewerBuffer().get(),
-							0, viewerInstance->GetViewerBuffer()->GetSize()
-						}
-					},
-					/*{
-						1,
-						Nz::ShaderBinding::TextureBinding {
-							bakedGraph.GetAttachmentTexture(lightOutput).get(),
-							textureSampler.get()
-						}
-					},*/
-					{
-						2,
 						Nz::ShaderBinding::SampledTextureBinding {
 							bakedGraph.GetAttachmentTexture(bloomTextures[i * 2 + 1]).get(),
 							textureSampler.get()
@@ -1487,20 +1461,6 @@ int main(int argc, char* argv[])
 			godRaysBlitShaderBinding->Update({
 				{
 					0,
-					Nz::ShaderBinding::UniformBufferBinding {
-						viewerInstance->GetViewerBuffer().get(),
-						0, viewerInstance->GetViewerBuffer()->GetSize()
-					}
-				},
-				/*{
-					1,
-					Nz::ShaderBinding::TextureBinding {
-						bakedGraph.GetAttachmentTexture(lightOutput).get(),
-						textureSampler.get()
-					}
-				},*/
-				{
-					2,
 					Nz::ShaderBinding::SampledTextureBinding {
 						bakedGraph.GetAttachmentTexture(godRaysTexture).get(),
 						textureSampler.get()
