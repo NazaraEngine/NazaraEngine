@@ -406,6 +406,19 @@ namespace Nz
 
 		viewerData.passes = viewer->BuildPasses(passData);
 
+		viewerData.onPipelinePassesUpdated.Connect(viewer->OnPipelinePassesUpdated, [this, &viewerData](PipelineViewer* viewer)
+		{
+			FramePipelinePass::PassData passData = {
+				viewer,
+				m_elementRegistry,
+				*this
+			};
+
+			std::move(viewerData.passes.begin(), viewerData.passes.end(), std::back_inserter(m_deletedPasses));
+			viewerData.passes = viewer->BuildPasses(passData);
+			m_rebuildFrameGraph = true;
+		});
+
 		m_transferSet.insert(viewer->GetViewerInstance().get());
 
 		viewerData.renderMask = viewer->GetRenderMask();
@@ -1042,6 +1055,11 @@ namespace Nz
 
 	void DefaultFramePipeline::ProcesRemovedData(GpuResources& gpuResources)
 	{
+		for (auto& framePipelinePass : m_deletedPasses)
+			gpuResources.PushForRelease(std::move(framePipelinePass));
+
+		m_deletedPasses.clear();
+
 		for (ShaderBindingPtr& shaderBinding : m_deletedShaderBindings)
 			gpuResources.PushForRelease(std::move(shaderBinding));
 

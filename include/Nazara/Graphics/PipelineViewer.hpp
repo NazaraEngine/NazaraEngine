@@ -12,6 +12,7 @@
 #include <Nazara/Graphics/Enums.hpp>
 #include <Nazara/Graphics/FramePipelinePass.hpp>
 #include <NazaraUtils/FunctionRef.hpp>
+#include <NazaraUtils/Signal.hpp>
 #include <vector>
 
 namespace Nz
@@ -32,6 +33,8 @@ namespace Nz
 
 			PipelineViewer& operator=(const PipelineViewer&) = delete;
 			PipelineViewer& operator=(PipelineViewer&&) = delete;
+
+			NazaraSignal(OnPipelinePassesUpdated, PipelineViewer* /*pipelineViewer*/);
 	};
 }
 

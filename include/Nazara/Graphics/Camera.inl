@@ -171,6 +171,12 @@ namespace Nz
 		UpdateProjectionMatrix();
 	}
 
+	inline void Camera::UpdatePipelinePasses(std::shared_ptr<PipelinePassList> pipelinePasses)
+	{
+		m_framePipelinePasses = std::move(pipelinePasses);
+		OnPipelinePassesUpdated(this);
+	}
+
 	inline void Camera::UpdateProjectionType(ProjectionType projectionType)
 	{
 		m_projectionType = projectionType;
