@@ -8,7 +8,7 @@ target("AnimationBlendingTest")
 	if has_config("embed_plugins", "static") then
 		add_deps("PluginAssimp")
 	else
-		add_deps("PluginAssimp", { links = {} })
+		add_deps("PluginAssimp", { links = false })
 	end
 	add_packages("entt")
 	add_files("main.cpp")
