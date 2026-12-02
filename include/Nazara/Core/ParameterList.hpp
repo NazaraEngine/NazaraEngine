@@ -32,8 +32,8 @@ namespace Nz
 
 			void Clear();
 
-			inline void ForEach(const std::function<bool(const ParameterList& list, const std::string& name)>& callback);
-			inline void ForEach(const std::function<void(const ParameterList& list, const std::string& name)>& callback) const;
+			template<typename F> void ForEach(F&& callback);
+			template<typename F> void ForEach(F&& callback) const;
 
 			Result<bool, Error> GetBooleanParameter(std::string_view name, bool strict = true) const;
 			Result<Color, Error> GetColorParameter(std::string_view name, bool strict = true) const;
