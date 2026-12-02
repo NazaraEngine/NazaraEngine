@@ -2,13 +2,17 @@
 #include <Nazara/Core/Plugins/AssimpPlugin.hpp>
 #include <Nazara/Platform.hpp>
 #include <Nazara/Graphics.hpp>
+#include <Nazara/Graphics/Plugins/ScriptableFrameGraph.hpp>
+#include <Nazara/Graphics/Plugins/ScriptableFrameGraphPlugin.hpp>
 #include <Nazara/Math/PidController.hpp>
 #include <Nazara/Physics3D.hpp>
 #include <Nazara/Renderer.hpp>
+#include <Nazara/Renderer/Plugins/ImGuiPlugin.hpp>
 #include <Nazara/TextRenderer/SimpleTextDrawer.hpp>
 #include <NazaraUtils/CallOnExit.hpp>
 #include <NZSL/Math/FieldOffsets.hpp>
 #include <entt/entt.hpp>
+#include <imgui.h>
 #include <array>
 #include <bitset>
 #include <iostream>
@@ -23,6 +27,8 @@ int main(int argc, char* argv[])
 
 	Nz::PluginManagerAppComponent& pluginManager = app.AddComponent<Nz::PluginManagerAppComponent>();
 	pluginManager.Load<Nz::AssimpPlugin>();
+	pluginManager.Load<Nz::ImGuiPlugin>();
+	pluginManager.Load<Nz::ScriptableFrameGraphPlugin>();
 
 	std::shared_ptr<Nz::GpuDevice> device = Nz::Graphics::Instance()->GetGpuDevice();
 
@@ -43,12 +49,36 @@ int main(int argc, char* argv[])
 
 	auto& fs = app.AddComponent<Nz::FilesystemAppComponent>();
 	{
-		std::filesystem::path resourceDir = "assets/examples";
-		if (!std::filesystem::is_directory(resourceDir) && std::filesystem::is_directory("../.." / resourceDir))
-			resourceDir = "../.." / resourceDir;
+		std::filesystem::path assetsDir = "assets";
+		if (!std::filesystem::is_directory(assetsDir) && std::filesystem::is_directory("../.." / assetsDir))
+			assetsDir = "../.." / assetsDir;
 
-		fs.Mount("assets", resourceDir);
+		fs.Mount("assets", assetsDir / "examples");
+		fs.Mount("assets/passes", assetsDir / "passes");
+
+		Nz::Graphics::Instance()->GetShaderModuleResolver()->RegisterDirectory(assetsDir / "shaders");
 	}
+
+	// ImGui part
+	Nz::ImGuiPlugin* imgui = Nz::ImGuiPlugin::Instance();
+
+	IMGUI_CHECKVERSION();
+	ImGuiContext* context = ImGui::CreateContext();
+	ImGuiIO& io = ImGui::GetIO();
+
+	NAZARA_DEFER({ ImGui::DestroyContext(); });
+
+	Nz::ImGuiPipelinePass::RegisterPass(Nz::Graphics::Instance()->GetFramePipelinePassRegistry(), *Nz::ImGuiPlugin::Instance(), context);
+
+	ImGui::StyleColorsDark();
+
+	imgui->SetupContext(context, mainWindow);
+	NAZARA_DEFER({ imgui->ShutdownContext(context); });
+
+	imgui->SetupRenderer(context, windowSwapchain);
+	NAZARA_DEFER({ imgui->ShutdownRenderer(context); });
+
+	std::shared_ptr<Nz::ScriptableFrameGraph> scriptableFramegraph = fs.Load<Nz::ScriptableFrameGraph>("assets/passes/showcase.lua");
 
 	physSytem.GetPhysWorld().SetGravity({ 0.f, -9.81f, 0.f });
 
@@ -105,7 +135,7 @@ int main(int argc, char* argv[])
 		cameraNode.SetPosition(Nz::Vector3f::Up() * 2.f + Nz::Vector3f::Backward());
 		//cameraNode.SetParent(playerRotNode);
 
-		auto& cameraComponent = playerCamera.emplace<Nz::CameraComponent>(std::make_shared<Nz::RenderWindow>(windowSwapchain));
+		auto& cameraComponent = playerCamera.emplace<Nz::CameraComponent>(std::make_shared<Nz::RenderWindow>(windowSwapchain), scriptableFramegraph->Build());
 		cameraComponent.UpdateZNear(0.2f);
 		cameraComponent.UpdateZFar(10000.f);
 		cameraComponent.UpdateRenderMask(1);
@@ -571,7 +601,8 @@ int main(int argc, char* argv[])
 		playerRotNode.SetRotation(camAngles);
 	});
 
-	app.AddUpdaterFunc([&]
+	bool hasToneMapping = false;
+	app.AddUpdaterFunc([&](Nz::Time updateTime)
 	{
 		if (std::optional<Nz::Time> deltaTime = updateClock.RestartIfOver(Nz::Time::TickDuration(60)))
 		{
@@ -697,6 +728,23 @@ int main(int argc, char* argv[])
 		//debugDrawer.DrawLine(lightNode.GetGlobalPosition(), lightNode.GetForward() * 10.f, Nz::Color::Blue());
 		Nz::Vector3f pos = lightNode.GetGlobalPosition();
 		debugDrawer->DrawPoint(pos, Nz::Color::Blue());
+
+		Nz::ImGuiPlugin* imgui = Nz::ImGuiPlugin::Instance();
+		imgui->NewFrame(context, updateTime);
+
+		ImGui::NewFrame();
+
+		if (ImGui::Begin("Pipeline config"))
+		{
+			if (ImGui::Checkbox("Tone mapping", &hasToneMapping))
+			{
+				scriptableFramegraph->SetConfig("ToneMapping", hasToneMapping);
+				cameraComponent.UpdatePipelinePasses(scriptableFramegraph->Build());
+			}
+		}
+		ImGui::End();
+
+		ImGui::Render();
 
 		fps++;
 

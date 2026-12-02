@@ -34,6 +34,7 @@ namespace Nz
 
 			inline std::size_t GetPassIndex(std::string_view passName) const;
 			inline std::size_t GetPassInputIndex(std::size_t passIndex, std::string_view inputName) const;
+			inline const std::string& GetPassName(std::size_t passIndex) const;
 			inline std::size_t GetPassOutputIndex(std::size_t passIndex, std::string_view inputName) const;
 
 			template<typename T, typename... Args> std::size_t RegisterPass(std::string passName, std::vector<std::string> inputs, std::vector<std::string> outputs, Args&&... args);
@@ -48,6 +49,7 @@ namespace Nz
 			struct Pass
 			{
 				Factory factory;
+				std::string name;
 				std::vector<std::string> inputs;
 				std::vector<std::string> outputs;
 			};
