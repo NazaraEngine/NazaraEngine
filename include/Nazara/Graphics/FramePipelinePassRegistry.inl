@@ -32,6 +32,12 @@ namespace Nz
 		return std::distance(passData.inputs.begin(), it);
 	}
 
+	inline const std::string& FramePipelinePassRegistry::GetPassName(std::size_t passIndex) const
+	{
+		assert(passIndex < m_passes.size());
+		return m_passes[passIndex].name;
+	}
+
 	inline std::size_t FramePipelinePassRegistry::GetPassOutputIndex(std::size_t passIndex, std::string_view outputName) const
 	{
 		assert(passIndex < m_passes.size());
@@ -58,10 +64,11 @@ namespace Nz
 			throw std::runtime_error("pass " + passName + " is already registered");
 
 		std::size_t passIndex = m_passIndex.size();
-		m_passIndex.emplace(std::move(passName), passIndex);
+		m_passIndex.emplace(passName, passIndex);
 		auto& passData = m_passes.emplace_back();
 		passData.factory = std::move(factory);
 		passData.inputs = std::move(inputs);
+		passData.name = std::move(passName);
 		passData.outputs = std::move(outputs);
 
 		return passIndex;
