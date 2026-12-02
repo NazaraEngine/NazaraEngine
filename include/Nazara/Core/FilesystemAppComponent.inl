@@ -12,6 +12,12 @@ namespace Nz
 	namespace Detail
 	{
 		template<typename, typename = void>
+		struct ResourceParameterExist : std::false_type {};
+
+		template<typename T>
+		struct ResourceParameterExist<T, std::void_t<typename T::Params>> : std::true_type {};
+
+		template<typename, typename = void>
 		struct ResourceParameterHasMerge : std::false_type {};
 
 		template<typename T>
@@ -75,13 +81,16 @@ namespace Nz
 	template<typename T, typename... ExtraArgs>
 	std::shared_ptr<T> FilesystemAppComponent::Load(std::string_view assetPath, ExtraArgs&&... args)
 	{
-		return Load<T>(assetPath, typename T::Params{}, std::forward<ExtraArgs>(args)...);
+		if constexpr (Detail::ResourceParameterExist<T>())
+			return Load<T>(assetPath, typename T::Params{}, std::forward<ExtraArgs>(args)...);
+		else
+			return LoadImpl<T>(assetPath, std::forward<ExtraArgs>(args)...);
 	}
 
 	template<typename T, typename... ExtraArgs>
 	std::shared_ptr<T> FilesystemAppComponent::Load(std::string_view assetPath, typename T::Params params, ExtraArgs&&... args)
 	{
-		if constexpr (Detail::ResourceParameterHasMerge<typename T::Params>::value)
+		if constexpr (Detail::ResourceParameterHasMerge<typename T::Params>())
 		{
 			if (const auto* defaultParams = GetDefaultResourceParameters<T>())
 				params.Merge(*defaultParams);
@@ -93,13 +102,16 @@ namespace Nz
 	template<typename T, typename... ExtraArgs>
 	std::shared_ptr<T> FilesystemAppComponent::Open(std::string_view assetPath, ExtraArgs&&... args)
 	{
-		return Open<T>(assetPath, typename T::Params{}, std::forward<ExtraArgs>(args)...);
+		if constexpr (Detail::ResourceParameterExist<T>())
+			return Open<T>(assetPath, typename T::Params{}, std::forward<ExtraArgs>(args)...);
+		else
+			return OpenImpl<T>(assetPath, std::forward<ExtraArgs>(args)...);
 	}
 
 	template<typename T, typename... ExtraArgs>
 	std::shared_ptr<T> FilesystemAppComponent::Open(std::string_view assetPath, typename T::Params params, ExtraArgs&&... args)
 	{
-		if constexpr (Detail::ResourceParameterHasMerge<typename T::Params>::value)
+		if constexpr (Detail::ResourceParameterHasMerge<typename T::Params>())
 		{
 			if (const auto* defaultParams = GetDefaultResourceParameters<T>())
 				params.Merge(*defaultParams);
@@ -117,7 +129,7 @@ namespace Nz
 	}
 
 	template<typename T, typename... ExtraArgs>
-	std::shared_ptr<T> FilesystemAppComponent::LoadImpl(std::string_view assetPath, const typename T::Params& params, ExtraArgs&&... args)
+	std::shared_ptr<T> FilesystemAppComponent::LoadImpl(std::string_view assetPath, ExtraArgs&&... args)
 	{
 		std::shared_ptr<T> resource;
 		if (!m_rootDirectory)
@@ -135,7 +147,7 @@ namespace Nz
 				}
 				else if constexpr (std::is_same_v<Param, VirtualDirectory::FileEntry>)
 				{
-					resource = T::LoadFromStream(*arg.stream, params, std::forward<ExtraArgs>(args)...);
+					resource = T::LoadFromStream(*arg.stream, std::forward<ExtraArgs>(args)...);
 					return true;
 				}
 				else
@@ -148,7 +160,7 @@ namespace Nz
 	}
 
 	template<typename T, typename... ExtraArgs>
-	std::shared_ptr<T> FilesystemAppComponent::OpenImpl(std::string_view assetPath, const typename T::Params& params, ExtraArgs&&... args)
+	std::shared_ptr<T> FilesystemAppComponent::OpenImpl(std::string_view assetPath, ExtraArgs&&... args)
 	{
 		std::shared_ptr<T> resource;
 		if (!m_rootDirectory)
@@ -169,9 +181,9 @@ namespace Nz
 					// If stream has an associated filesystem path, use OpenFromFile instead to make sure the File stream is kept alive
 					// (a temporary FileEntry may be created when resolving a filesystem folder)
 					if (std::filesystem::path filePath = arg.stream->GetPath(); !filePath.empty())
-						resource = T::OpenFromFile(filePath, params, std::forward<ExtraArgs>(args)...);
+						resource = T::OpenFromFile(filePath, std::forward<ExtraArgs>(args)...);
 					else
-						resource = T::OpenFromStream(*arg.stream, params, std::forward<ExtraArgs>(args)...);
+						resource = T::OpenFromStream(*arg.stream, std::forward<ExtraArgs>(args)...);
 
 					return true;
 				}
