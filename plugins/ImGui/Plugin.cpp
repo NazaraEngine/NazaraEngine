@@ -234,6 +234,8 @@ namespace NzImGui
 		std::string clipboardText;
 		Nz::Window* window;
 
+		NazaraSlot(Nz::WindowEventHandler, OnGainedFocus, onGainedFocus);
+		NazaraSlot(Nz::WindowEventHandler, OnLostFocus, onLostFocus);
 		NazaraSlot(Nz::WindowEventHandler, OnKeyPressed, onKeyPressed);
 		NazaraSlot(Nz::WindowEventHandler, OnKeyReleased, onKeyReleased);
 		NazaraSlot(Nz::WindowEventHandler, OnMouseButtonPressed, onMouseButtonPressed);
@@ -575,6 +577,16 @@ namespace NzImGui
 
 			void SetupInputs(ImGuiIO& io, ImGuiPlatformBackend* platformBackend, Nz::WindowEventHandler& eventHandler)
 			{
+				platformBackend->onGainedFocus.Connect(eventHandler.OnGainedFocus, [&io](const Nz::WindowEventHandler* /*eventHandler*/)
+				{
+					io.AddFocusEvent(true);
+				});
+
+				platformBackend->onLostFocus.Connect(eventHandler.OnLostFocus, [&io](const Nz::WindowEventHandler* /*eventHandler*/)
+				{
+					io.AddFocusEvent(false);
+				});
+
 				platformBackend->onKeyPressed.Connect(eventHandler.OnKeyPressed, [&io](const Nz::WindowEventHandler* /*eventHandler*/, const Nz::WindowEvent::KeyEvent& event)
 				{
 					if (event.virtualKey == Nz::Keyboard::VKey::Undefined)
@@ -619,6 +631,11 @@ namespace NzImGui
 					int mouseCode = s_mouseButtonMap[event.button];
 					if (mouseCode >= 0)
 						io.AddMouseButtonEvent(mouseCode, false);
+				});
+				
+				platformBackend->onMouseWheelMoved.Connect(eventHandler.OnMouseWheelMoved, [&io](const Nz::WindowEventHandler* /*eventHandler*/, const Nz::WindowEvent::MouseWheelEvent& event)
+				{
+					io.AddMouseWheelEvent(0.0f, event.delta);
 				});
 				
 				platformBackend->onMouseMoved.Connect(eventHandler.OnMouseMoved, [&io](const Nz::WindowEventHandler* /*eventHandler*/, const Nz::WindowEvent::MouseMoveEvent& event)
