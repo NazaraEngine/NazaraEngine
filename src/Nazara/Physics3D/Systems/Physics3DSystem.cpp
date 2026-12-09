@@ -68,6 +68,9 @@ namespace Nz
 			RigidBody3DComponent& entityBody = m_registry.get<RigidBody3DComponent>(entity);
 			entityBody.DisableSimulation();
 
+			auto& rigidBodyData = m_rigidBodyObserver.Get(entity);
+			rigidBodyData.onNodeInvalidation.Disconnect();
+
 			if (m_activeBodyEntities.contains(entity))
 			{
 				OnEntityDeactivated(entt::handle(m_registry, entity), entityBody.GetBodyIndex());
