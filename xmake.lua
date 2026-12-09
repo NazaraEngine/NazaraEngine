@@ -106,7 +106,7 @@ local modules = {
 				remove_files("src/Nazara/Core/Posix/TimeImpl.cpp")
 			end
 		end,
-		Packages = { "bc_crunch", "concurrentqueue", "entt", "frozen", "ordered_map", "stb", "utfcpp" },
+		Packages = { "concurrentqueue", "entt", "frozen", "ordered_map", "stb", "utfcpp" },
 		PublicPackages = { "nazarautils" }
 	},
 	Graphics = {
@@ -282,7 +282,6 @@ set_policy("install.strip_packagelibs", false)
 add_repositories("nazara-engine-repo https://github.com/NazaraEngine/xmake-repo")
 
 add_requires(
-	"bc_crunch",
 	"concurrentqueue",
 	"entt",
 	"fmt",
