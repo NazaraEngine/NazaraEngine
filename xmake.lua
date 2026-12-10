@@ -277,6 +277,9 @@ end
 -- Don't strip installed libs or libs that are not linked will not be installed (libcurl for example)
 set_policy("install.strip_packagelibs", false)
 
+-- Force external headers (disabled by default on xmake mingw@msys) to avoid warning as errors from dependencies
+set_policy("package.include_external_headers", true)
+
 ----------------------- Dependencies -----------------------
 
 add_repositories("nazara-engine-repo https://github.com/NazaraEngine/xmake-repo")
