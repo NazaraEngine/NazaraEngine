@@ -67,6 +67,15 @@ namespace
 	};
 }
 
+#ifdef NAZARA_PLUGINS_STATIC
+namespace Nz
+{
+	std::unique_ptr<ScriptableFrameGraphPlugin> StaticPluginProvider<ScriptableFrameGraphPlugin>::Instantiate()
+	{
+		return std::make_unique<ScriptableFrameGraphPluginImpl>();
+	}
+}
+#else
 extern "C"
 {
 	NAZARA_EXPORT Nz::PluginInterface* PluginLoad()
@@ -82,3 +91,4 @@ extern "C"
 		return plugin.release();
 	}
 }
+#endif

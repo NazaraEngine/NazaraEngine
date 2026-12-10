@@ -18,8 +18,7 @@ namespace Nz
 	class ScriptableFrameGraph;
 	class Stream;
 
-	// Don't export class due to MinGW bug, export every method instead
-	class ScriptableFrameGraphPlugin : public PluginInterface
+	class NAZARA_GRAPHICS_API ScriptableFrameGraphPlugin : public PluginInterface
 	{
 		public:
 #ifdef NAZARA_DEBUG
@@ -43,11 +42,11 @@ namespace Nz
 			static inline ScriptableFrameGraphPlugin* Instance();
 
 		protected:
-			NAZARA_GRAPHICS_API bool ActivateImpl() override;
-			NAZARA_GRAPHICS_API void DeactivateImpl() override;
+			bool ActivateImpl() override;
+			void DeactivateImpl() override;
 
 		private:
-			NAZARA_GRAPHICS_API static ScriptableFrameGraphPlugin* s_instance;
+			static ScriptableFrameGraphPlugin* s_instance;
 	};
 
 #ifdef NAZARA_PLUGINS_STATIC
