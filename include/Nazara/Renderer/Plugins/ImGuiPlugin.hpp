@@ -23,8 +23,7 @@ namespace Nz
 	class WindowSwapchain;
 	struct ImGuiFunctions;
 
-	// Don't export class due to MinGW bug, export every method instead
-	class ImGuiPlugin : public PluginInterface
+	class NAZARA_RENDERER_API ImGuiPlugin : public PluginInterface
 	{
 		public:
 #ifdef NAZARA_DEBUG

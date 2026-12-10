@@ -13,8 +13,7 @@
 
 namespace Nz
 {
-	// Don't export class due to MinGW bug, export every method instead
-	class AssimpPlugin : public PluginInterface
+	class NAZARA_CORE_API AssimpPlugin : public PluginInterface
 	{
 		public:
 #ifdef NAZARA_DEBUG

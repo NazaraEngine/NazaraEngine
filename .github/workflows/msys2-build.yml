@@ -20,11 +20,12 @@ jobs:
   build:
     strategy:
       matrix:
-        msystem: [mingw64]
         os: [windows-latest]
         arch: [x86_64]
         mode: [debug, releasedbg]
         kind: [shared, static]
+        confs:
+        - { msystem: ucrt64, env: ucrt-x86_64 }
 
     runs-on: ${{ matrix.os }}
     if: ${{ !contains(github.event.head_commit.message, 'ci skip') }}
@@ -45,8 +46,8 @@ jobs:
     # Setup MSYS2
     - uses: msys2/setup-msys2@v2
       with:
-        msystem: ${{ matrix.msystem }}
-        install: base-devel git unzip p7zip mingw-w64-${{ matrix.arch }}-toolchain mingw-w64-${{ matrix.arch }}-xmake
+        msystem: ${{ matrix.confs.msystem }}
+        install: base-devel git unzip p7zip mingw-w64-${{ matrix.confs.env }}-toolchain mingw-w64-${{ matrix.confs.env }}-xmake
         update: true
 
     # Force xmake to a specific folder (for cache)
@@ -113,7 +114,7 @@ jobs:
 
     - name: "Set PACKAGE_NAME variable"
       if: ${{ (github.ref == 'refs/heads/main') && github.event_name == 'push' }}
-      run: echo "PACKAGE_NAME=${{ matrix.msystem }}_${{ matrix.arch }}_${{ matrix.mode }}_${{ matrix.kind }}.zip" >> $GITHUB_ENV
+      run: echo "PACKAGE_NAME=${{ matrix.confs.msystem }}_${{ matrix.arch }}_${{ matrix.mode }}_${{ matrix.kind }}.zip" >> $GITHUB_ENV
       shell: bash
 
     - name: Archive result
