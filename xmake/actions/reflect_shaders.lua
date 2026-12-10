@@ -1,5 +1,5 @@
 -- defined at the end of the file
-local headerTemplate, classHeaderTemplate, fieldTemplate, classFooterTemplate, footerTemplate
+local headerTemplate, classHeaderTemplate, classFooterTemplate, footerTemplate
 
 local primitiveToType = {
 	f32 = "float",
@@ -7,10 +7,41 @@ local primitiveToType = {
 	u32 = "Nz::UInt32"
 }
 
-local typeDecoder
+fieldTemplate = [[
+			%FIELD_TYPE%& %FIELD_NAME%() { return *std::launder(reinterpret_cast<%FIELD_TYPE%*>(&m_basePtr[%FIELD_OFFSET%])); }
+			const %FIELD_TYPE%& %FIELD_NAME%() const { return *std::launder(reinterpret_cast<const %FIELD_TYPE%*>(&m_basePtr[%FIELD_OFFSET%])); }
 
-local function DecodeType(typeData, reflectedShader)
-	local decoder = typeDecoder[typeData.kind]
+]]
+
+primitiveFieldTemplate = [[
+			%FIELD_TYPE%& %FIELD_NAME%() { return *std::launder(reinterpret_cast<%FIELD_TYPE%*>(&m_basePtr[%FIELD_OFFSET%])); }
+			const %FIELD_TYPE%& %FIELD_NAME%() const { return *std::launder(reinterpret_cast<const %FIELD_TYPE%*>(&m_basePtr[%FIELD_OFFSET%])); }
+
+]]
+
+local typeHandler
+
+local function HandleField(reflectedShader, structReplacements, typeStr, template)
+	local fieldReplacements = debug.setmetatable({
+		FIELD_NAME = fieldData.name,
+		FIELD_OFFSET = string.format("%u", fieldData.offset),
+		FIELD_TYPE = typeStr
+	}, { __index = structReplacements })
+
+	local fieldReplacer = function (kw)
+		local r = fieldReplacements[kw]
+		if not r then
+			os.raise("missing replacement for " .. kw)
+		end
+
+		return r
+	end
+
+	return (template:gsub("%%([%u_]+)%%", fieldReplacer))
+end
+
+local function HandleType(reflectedShader, structReplacements, typeData)
+	local decoder = typeHandler[typeData.kind]
 	if not decoder then
 		print("unknown kind " .. typeData.kind)
 		os.raise("unknown kind " .. typeData.kind)
@@ -18,7 +49,7 @@ local function DecodeType(typeData, reflectedShader)
 	return decoder(typeData, reflectedShader)
 end
 
-typeDecoder = {
+typeHandler = {
 	array = function (typeData, reflectedShader)
 		return string.format("std::array<%s, %u>", DecodeType(typeData.innerType, reflectedShader), typeData.length)
 	end,
@@ -28,12 +59,17 @@ typeDecoder = {
 	matrix = function (typeData)
 		--assert(typeData.cellType == "f32")
 		if typeData.columnCount == typeData.rowCount then
-			return string.format("nzsl::Matrix%u%s", typeData.columnCount, typeData.cellType)
+			if typeData.columnCount == 4 then
+				return "Nz::Matrix4f"
+			else
+				return string.format("nzsl::Matrix%u%s", typeData.columnCount, typeData.cellType)
+			end
 		else
 			return string.format("nzsl::Matrix<%s, %u, %u>", assert(primitiveToType[typeData.cellType], "unknown matrix cell type"), typeData.columnCount, typeData.rowCount)
 		end
 	end,
-	primitive = function (typeData)
+	primitive = function (typeData, reflectedShader)
+		return HandleField(reflectedShader, )
 		local typeStr = primitiveToType[typeData.primitiveType]
 		if not typeStr then
 			os.raise("unknown type")
@@ -55,7 +91,7 @@ typeDecoder = {
 		return struct.name .. "Storage"
 	end,
 	vector = function (typeData)
-		return string.format("nzsl::Vector%u%s", typeData.dims, typeData.baseType)
+		return string.format("Nz::Vector%u%s", typeData.dims, typeData.baseType)
 	end
 }
 
@@ -155,22 +191,7 @@ task("reflect-shaders")
 				header:write((classHeaderTemplate:gsub("%%([%u_]+)%%", structReplacer)))
 
 				for _, fieldData in pairs(structData.members) do
-					local fieldReplacements = debug.setmetatable({
-						FIELD_NAME = fieldData.name,
-						FIELD_OFFSET = string.format("%u", fieldData.offset),
-						FIELD_TYPE = DecodeType(fieldData.type, reflectedShader)
-					}, { __index = structReplacements })
-
-					local fieldReplacer = function (kw)
-						local r = fieldReplacements[kw]
-						if not r then
-							os.raise("missing replacement for " .. kw)
-						end
-
-						return r
-					end
-
-					header:write((fieldTemplate:gsub("%%([%u_]+)%%", fieldReplacer)))
+					header:write(HandleType(reflectedShader, structReplacements, fieldData))
 				end
 
 
@@ -207,12 +228,6 @@ classHeaderTemplate = [[
 			m_basePtr(static_cast<std::uint8_t*>(ptr))
 			{
 			}
-
-]]
-
-fieldTemplate = [[
-			%FIELD_TYPE%& %FIELD_NAME%() { return *std::launder(reinterpret_cast<%FIELD_TYPE%*>(&m_basePtr[%FIELD_OFFSET%])); }
-			const %FIELD_TYPE%& %FIELD_NAME%() const { return *std::launder(reinterpret_cast<const %FIELD_TYPE%*>(&m_basePtr[%FIELD_OFFSET%])); }
 
 ]]
 

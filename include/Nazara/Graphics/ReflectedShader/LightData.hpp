@@ -65,8 +65,8 @@ namespace Nz::ShaderReflect
 			Nz::UInt32& lightCount() { return *std::launder(reinterpret_cast<Nz::UInt32*>(&m_basePtr[0])); }
 			const Nz::UInt32& lightCount() const { return *std::launder(reinterpret_cast<const Nz::UInt32*>(&m_basePtr[0])); }
 
-			DirectionalLight*& lights() { return *std::launder(reinterpret_cast<DirectionalLight**>(&m_basePtr[16])); }
-			const DirectionalLight*& lights() const { return *std::launder(reinterpret_cast<const DirectionalLight**>(&m_basePtr[16])); }
+			DirectionalLightStorage*& lights() { return *std::launder(reinterpret_cast<DirectionalLightStorage**>(&m_basePtr[16])); }
+			const DirectionalLightStorage*& lights() const { return *std::launder(reinterpret_cast<const DirectionalLightStorage**>(&m_basePtr[16])); }
 
 		private:
 			std::uint8_t* m_basePtr;
