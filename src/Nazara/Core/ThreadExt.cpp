@@ -53,6 +53,6 @@ namespace Nz
 	}
 }
 
-#if defined(NAZARA_PLATFORM_WINDOWS)
+#if defined(NAZARA_PLATFORM_WINDOWS) && !defined(NAZARA_COMPILER_MINGW_THREADS_POSIX)
 #include <Nazara/Core/AntiWindows.hpp>
 #endif
