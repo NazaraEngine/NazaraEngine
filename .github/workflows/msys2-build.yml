@@ -93,7 +93,7 @@ jobs:
 
     # Build the engine
     - name: Build Nazara
-      run: xmake --yes -vD
+      run: xmake --yes
 
     - name: Save downloaded assets
       if: ${{ !steps.restore-assets.outputs.cache-hit }}
