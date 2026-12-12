@@ -4,12 +4,11 @@
 
 namespace Nz
 {
-	inline ImGuiPipelinePass::ImGuiPipelinePass(PassData& passData, std::string passName, ImGuiPlugin& imguiPlugin, ImGuiContext* context, const ParameterList& /*parameters*/) :
+	inline ImGuiPipelinePass::ImGuiPipelinePass(PassData& passData, std::string passName, ImGuiContext* context, const ParameterList& /*parameters*/) :
 	m_passName(std::move(passName)),
 	m_viewer(passData.viewer),
 	m_pipeline(passData.pipeline),
-	m_imguiContext(context),
-	m_imguiPlugin(imguiPlugin)
+	m_imguiContext(context)
 	{
 	}
 }

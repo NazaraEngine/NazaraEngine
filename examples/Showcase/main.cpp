@@ -68,7 +68,7 @@ int main(int argc, char* argv[])
 
 	NAZARA_DEFER({ ImGui::DestroyContext(); });
 
-	Nz::ImGuiPipelinePass::RegisterPass(Nz::Graphics::Instance()->GetFramePipelinePassRegistry(), *Nz::ImGuiPlugin::Instance(), context);
+	Nz::ImGuiPipelinePass::RegisterPass(Nz::Graphics::Instance()->GetFramePipelinePassRegistry(), context);
 
 	ImGui::StyleColorsDark();
 

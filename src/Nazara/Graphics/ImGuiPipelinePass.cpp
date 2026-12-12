@@ -12,7 +12,10 @@ namespace Nz
 {
 	void ImGuiPipelinePass::Prepare(FrameData& frameData)
 	{
-		m_imguiPlugin.Prepare(m_imguiContext, frameData.renderResources);
+		ImGuiPlugin* imguiPlugin = ImGuiPlugin::Instance();
+		NazaraAssertMsg(imguiPlugin, "ImGuiPlugin is not loaded");
+
+		imguiPlugin->Prepare(m_imguiContext, frameData.renderResources);
 	}
 
 	FramePass& ImGuiPipelinePass::RegisterToFrameGraph(FrameGraph& frameGraph, const PassInputOuputs& inputOuputs)
@@ -76,14 +79,17 @@ namespace Nz
 			builder.SetScissor(viewport);
 			builder.SetViewport(viewport);
 
-			m_imguiPlugin.Draw(m_imguiContext, builder);
+			ImGuiPlugin* imguiPlugin = ImGuiPlugin::Instance();
+			NazaraAssertMsg(imguiPlugin, "ImGuiPlugin is not loaded");
+
+			imguiPlugin->Draw(m_imguiContext, builder);
 		});
 
 		return imguiDrawPass;
 	}
 
-	void ImGuiPipelinePass::RegisterPass(FramePipelinePassRegistry& pipelinePassRegistry, ImGuiPlugin& imguiPlugin, ImGuiContext* context)
+	void ImGuiPipelinePass::RegisterPass(FramePipelinePassRegistry& pipelinePassRegistry, ImGuiContext* context)
 	{
-		pipelinePassRegistry.RegisterPass<ImGuiPipelinePass>("ImGui", { "Input" }, { "Output" }, std::ref(imguiPlugin), context);
+		pipelinePassRegistry.RegisterPass<ImGuiPipelinePass>("ImGui", { "Input" }, { "Output" }, context);
 	}
 }

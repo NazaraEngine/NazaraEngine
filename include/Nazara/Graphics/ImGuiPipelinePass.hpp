@@ -22,13 +22,12 @@ namespace Nz
 	class FramePass;
 	class FramePipeline;
 	class FramePipelinePassRegistry;
-	class ImGuiPlugin;
 	class RenderFrame;
 
 	class NAZARA_GRAPHICS_API ImGuiPipelinePass : public FramePipelinePass
 	{
 		public:
-			inline ImGuiPipelinePass(PassData& passData, std::string passName, ImGuiPlugin& imguiPlugin, ImGuiContext* context, const ParameterList& parameters = {});
+			inline ImGuiPipelinePass(PassData& passData, std::string passName, ImGuiContext* context, const ParameterList& parameters = {});
 			ImGuiPipelinePass(const ImGuiPipelinePass&) = delete;
 			ImGuiPipelinePass(ImGuiPipelinePass&&) = delete;
 			~ImGuiPipelinePass() = default;
@@ -40,14 +39,13 @@ namespace Nz
 			ImGuiPipelinePass& operator=(const ImGuiPipelinePass&) = delete;
 			ImGuiPipelinePass& operator=(ImGuiPipelinePass&&) = delete;
 
-			static void RegisterPass(FramePipelinePassRegistry& pipelinePassRegistry, ImGuiPlugin& imguiPlugin, ImGuiContext* context);
+			static void RegisterPass(FramePipelinePassRegistry& pipelinePassRegistry, ImGuiContext* context);
 
 		private:
 			std::string m_passName;
 			AbstractViewer* m_viewer;
 			FramePipeline& m_pipeline;
 			ImGuiContext* m_imguiContext;
-			ImGuiPlugin& m_imguiPlugin;
 	};
 }
 
