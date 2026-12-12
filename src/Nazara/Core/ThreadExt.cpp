@@ -12,7 +12,6 @@
 #error OS not handled
 #endif
 
-
 namespace Nz
 {
 	namespace NAZARA_ANONYMOUS_NAMESPACE
@@ -53,3 +52,7 @@ namespace Nz
 		PlatformImpl::SetThreadName(GetHandle(thread), name);
 	}
 }
+
+#if defined(NAZARA_PLATFORM_WINDOWS)
+#include <Nazara/Core/AntiWindows.hpp>
+#endif

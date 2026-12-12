@@ -46,7 +46,7 @@ namespace Nz
 
 		Result<std::filesystem::path, std::string> ToPath(Env env)
 		{
-			const char* value = Nz::GetEnvironmentVariable(env.name); //< namespace prefix required for MinGW to compile
+			const char* value = GetEnvironmentVariable(env.name);
 			if (!value || *value == '\0')
 				return Err(Format("no env {}", env.name)); //< keep it short to avoid allocation
 

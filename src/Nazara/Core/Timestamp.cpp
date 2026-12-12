@@ -65,3 +65,7 @@ namespace Nz
 		return out;
 	}
 }
+
+#if defined(NAZARA_PLATFORM_WINDOWS)
+#include <Nazara/Core/AntiWindows.hpp>
+#endif
