@@ -13,8 +13,7 @@
 
 namespace Nz
 {
-	// Don't export class due to MinGW bug, export every method instead
-	class FFmpegPlugin : public PluginInterface
+	class NAZARA_CORE_API FFmpegPlugin : public PluginInterface
 	{
 		public:
 #ifdef NAZARA_DEBUG
@@ -23,10 +22,10 @@ namespace Nz
 			static constexpr inline std::string_view Filename = NazaraPluginPrefix "PluginFFmpeg";
 #endif
 
-			FFmpegPlugin() = default;
+			FFmpegPlugin();
 			FFmpegPlugin(const FFmpegPlugin&) = delete;
 			FFmpegPlugin(FFmpegPlugin&&) = delete;
-			~FFmpegPlugin() = default;
+			~FFmpegPlugin();
 
 			FFmpegPlugin& operator=(const FFmpegPlugin&) = delete;
 			FFmpegPlugin& operator=(FFmpegPlugin&&) = delete;

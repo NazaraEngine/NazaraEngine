@@ -7,6 +7,10 @@
 
 namespace Nz
 {
+	ScriptableFrameGraphPlugin::ScriptableFrameGraphPlugin() = default;
+
+	ScriptableFrameGraphPlugin::~ScriptableFrameGraphPlugin() = default;
+
 	bool ScriptableFrameGraphPlugin::ActivateImpl()
 	{
 		NazaraAssertMsg(!s_instance, "ScriptableFrameGraphPlugin is already activated");

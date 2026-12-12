@@ -65,3 +65,7 @@ namespace Nz
 		return out;
 	}
 }
+
+#if defined(NAZARA_PLATFORM_WINDOWS) && __cpp_lib_chrono < 201907L
+#include <Nazara/Core/AntiWindows.hpp>
+#endif

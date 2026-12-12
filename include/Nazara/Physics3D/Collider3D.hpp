@@ -17,6 +17,7 @@
 #include <NazaraUtils/FunctionRef.hpp>
 #include <NazaraUtils/SparsePtr.hpp>
 #include <memory>
+#include <optional>
 #include <variant>
 
 namespace JPH

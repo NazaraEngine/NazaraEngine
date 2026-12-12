@@ -7,6 +7,10 @@
 
 namespace Nz
 {
+	ImGuiPlugin::ImGuiPlugin() = default;
+
+	ImGuiPlugin::~ImGuiPlugin() = default;
+
 	bool ImGuiPlugin::ActivateImpl()
 	{
 		NazaraAssertMsg(!s_instance, "ImGuiPlugin is already activated");
