@@ -27,10 +27,10 @@ namespace Nz
 			static constexpr inline std::string_view Filename = NazaraPluginPrefix "PluginScriptableFrameGraph";
 #endif
 
-			ScriptableFrameGraphPlugin() = default;
+			ScriptableFrameGraphPlugin();
 			ScriptableFrameGraphPlugin(const ScriptableFrameGraphPlugin&) = delete;
 			ScriptableFrameGraphPlugin(ScriptableFrameGraphPlugin&&) = delete;
-			~ScriptableFrameGraphPlugin() = default;
+			~ScriptableFrameGraphPlugin();
 
 			virtual std::shared_ptr<ScriptableFrameGraph> LoadFrameGraphFromFile(const std::filesystem::path& filePath) = 0;
 			virtual std::shared_ptr<ScriptableFrameGraph> LoadFrameGraphFromMemory(const void* data, std::size_t size) = 0;

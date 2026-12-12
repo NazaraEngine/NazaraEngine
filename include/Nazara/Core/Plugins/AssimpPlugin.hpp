@@ -22,10 +22,10 @@ namespace Nz
 			static constexpr inline std::string_view Filename = NazaraPluginPrefix "PluginAssimp";
 #endif
 
-			AssimpPlugin() = default;
+			AssimpPlugin();
 			AssimpPlugin(const AssimpPlugin&) = delete;
 			AssimpPlugin(AssimpPlugin&&) = delete;
-			~AssimpPlugin() = default;
+			~AssimpPlugin();
 
 			AssimpPlugin& operator=(const AssimpPlugin&) = delete;
 			AssimpPlugin& operator=(AssimpPlugin&&) = delete;

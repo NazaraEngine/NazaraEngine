@@ -32,10 +32,10 @@ namespace Nz
 			static constexpr inline std::string_view Filename = NazaraPluginPrefix "PluginImGui";
 #endif
 
-			ImGuiPlugin() = default;
+			ImGuiPlugin();
 			ImGuiPlugin(const ImGuiPlugin&) = delete;
 			ImGuiPlugin(ImGuiPlugin&&) = delete;
-			~ImGuiPlugin() = default;
+			~ImGuiPlugin();
 
 			virtual void Draw(ImGuiContext* context, GpuCommandBufferBuilder& commandBufferBuilder) = 0;
 
@@ -56,11 +56,11 @@ namespace Nz
 			static inline ImGuiPlugin* Instance();
 
 		protected:
-			NAZARA_RENDERER_API bool ActivateImpl() override;
-			NAZARA_RENDERER_API void DeactivateImpl() override;
+			bool ActivateImpl() override;
+			void DeactivateImpl() override;
 
 		private:
-			NAZARA_RENDERER_API static ImGuiPlugin* s_instance;
+			static ImGuiPlugin* s_instance;
 	};
 
 #ifdef NAZARA_PLUGINS_STATIC
