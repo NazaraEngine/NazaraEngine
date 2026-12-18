@@ -70,7 +70,7 @@ namespace Nz
 			void NotifyTaskCompletion()
 			{
 				if (--m_data.remainingTasks == 0)
-					m_data.remainingTasks.notify_one();
+					m_data.remainingTasks.notify_all();
 			}
 
 			void Run()
@@ -92,7 +92,7 @@ namespace Nz
 					std::shuffle(randomWorkerIndices.begin(), randomWorkerIndices.end(), gen);
 				}
 
-				while (m_running.load(std::memory_order_relaxed))
+				while (m_running.load())
 				{
 					// Get a task
 					TaskScheduler::Task task;
@@ -168,7 +168,7 @@ namespace Nz
 	TaskScheduler::TaskScheduler(unsigned int workerCount)
 	{
 		if (workerCount == 0)
-			workerCount = std::max(Core::Instance()->GetHardwareInfo().GetCpuThreadCount(), 1u);
+			workerCount = std::max(Core::Instance()->GetHardwareInfo().GetCpuThreadCount() - 1, 1u);
 
 		m_data = std::make_unique<Data>();
 		m_data->workerCount = workerCount;
@@ -194,6 +194,8 @@ namespace Nz
 
 	void TaskScheduler::AddTask(Task&& task)
 	{
+		NazaraAssertMsg(task, "invalid task");
+
 		m_data->remainingTasks++;
 
 		unsigned int nextWorkerIndex = m_data->nextWorkerIndex++ % m_data->workers.size();
@@ -210,7 +212,7 @@ namespace Nz
 	void TaskScheduler::WaitForTasks()
 	{
 		// Wait until remaining task counter reaches 0
-		for (;;) 
+		for (;;)
 		{
 			// Load and test current value
 			unsigned int remainingTasks = m_data->remainingTasks.load();
