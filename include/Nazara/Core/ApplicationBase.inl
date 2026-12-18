@@ -18,6 +18,23 @@ namespace Nz
 	{
 	}
 
+	template<typename T, typename... Args>
+	T& ApplicationBase::AddComponent(Args&&... args)
+	{
+		constexpr UInt64 typeHash = FNV1a64(TypeName<T>());
+
+		std::unique_ptr<T> component = std::make_unique<T>(*this, std::forward<Args>(args)...);
+		T& componentRef = *component;
+
+		if (m_componentByType.contains(typeHash))
+			throw std::runtime_error("component was added multiple times");
+
+		m_componentByType[typeHash] = component.get();
+		m_components.push_back(std::move(component));
+
+		return componentRef;
+	}
+
 	inline void ApplicationBase::AddUpdater(std::unique_ptr<ApplicationUpdater>&& functor)
 	{
 		auto& updaterEntry = m_updaters.emplace_back();
@@ -128,23 +145,6 @@ namespace Nz
 	inline ApplicationBase* ApplicationBase::Instance()
 	{
 		return s_instance;
-	}
-
-	template<typename T, typename... Args>
-	T& ApplicationBase::AddComponent(Args&&... args)
-	{
-		constexpr UInt64 typeHash = FNV1a64(TypeName<T>());
-
-		std::unique_ptr<T> component = std::make_unique<T>(*this, std::forward<Args>(args)...);
-		T& componentRef = *component;
-
-		if (m_componentByType.contains(typeHash))
-			throw std::runtime_error("component was added multiple times");
-
-		m_componentByType[typeHash] = component.get();
-		m_components.push_back(std::move(component));
-
-		return componentRef;
 	}
 
 	template<typename F, bool Fixed>

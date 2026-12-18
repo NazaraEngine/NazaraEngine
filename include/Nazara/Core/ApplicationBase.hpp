@@ -32,6 +32,8 @@ namespace Nz
 			ApplicationBase(ApplicationBase&&) = delete;
 			~ApplicationBase();
 
+			template<typename T, typename... Args> T& AddComponent(Args&&... args);
+
 			inline void AddUpdater(std::unique_ptr<ApplicationUpdater>&& functor);
 			template<typename F> void AddUpdaterFunc(F&& functor);
 			template<typename F> void AddUpdaterFunc(FixedInterval fixedInterval, F&& functor);
@@ -59,9 +61,6 @@ namespace Nz
 			ApplicationBase& operator=(ApplicationBase&&) = delete;
 
 			static inline ApplicationBase* Instance();
-
-		protected:
-			template<typename T, typename... Args> T& AddComponent(Args&&... args);
 
 		private:
 			template<typename F, bool Fixed> void AddUpdaterFunc(Time interval, F&& functor);
