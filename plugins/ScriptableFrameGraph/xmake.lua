@@ -1,6 +1,6 @@
 option("scriptable_framegraph", { description = "Build ScriptableFrameGraph plugin", default = true, category = "Plugins" })
 
-if has_config("scriptable_framegraph") then
+if has_config("scriptable_framegraph") and has_config("graphics") then
 	add_requires("sol2")
 
 	target("PluginScriptableFrameGraph")
