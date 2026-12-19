@@ -9,6 +9,17 @@
 #include <Nazara/Graphics/PipelinePassList.hpp>
 #include <stdexcept>
 
+namespace sol
+{
+	// Don't treat Nz::Flags as containers (despite having begin() and end())
+	template<typename E>
+	struct is_container<Nz::Flags<E>> : std::false_type {};
+
+	// Not sure why it's required for sol::var_wrapper as well
+	template<typename E>
+	struct is_container<sol::var_wrapper<Nz::Flags<E>>> : std::false_type {};
+}
+
 namespace Nz
 {
 	LuaFrameGraph::LuaFrameGraph(Stream& stream)
@@ -103,9 +114,24 @@ namespace Nz
 
 		m_state.new_enum("PixelFormat",
 			"Depth32F", PixelFormat::Depth32F,
+			"R8",       PixelFormat::R8,
+			"RG8",      PixelFormat::RG8,
+			"R32F",     PixelFormat::R32F,
 			"RGBA8",    PixelFormat::RGBA8,
 			"RGBA16F",  PixelFormat::RGBA16F,
 			"RGBA32F",  PixelFormat::RGBA32F
+		);
+		
+		m_state.new_usertype<FramePipelinePassFlags>("FramePipelinePassFlags",
+			sol::no_constructor,
+
+			"None", sol::var(FramePipelinePassFlags{}),
+			"LightShadowing", sol::var(FramePipelinePassFlags(FramePipelinePassFlag::LightShadowing)),
+
+			sol::meta_function::bitwise_and, &Nz::FramePipelinePassFlags::operator&,
+			sol::meta_function::bitwise_or, &Nz::FramePipelinePassFlags::operator|,
+			sol::meta_function::bitwise_not, &Nz::FramePipelinePassFlags::operator~,
+			sol::meta_function::bitwise_xor, &Nz::FramePipelinePassFlags::operator^
 		);
 
 		struct PipelinePassAttachment
@@ -206,6 +232,11 @@ namespace Nz
 					luaL_error(L, "pass %s has no output %s", passRegistry.GetPassName(entry.implIndex).c_str(), outputName.data());
 
 				entry.pipelinePassList->SetPassOutput(entry.passIndex, outputIndex, attachment.attachmentIndex);
+			},
+
+			"Flags", [](PipelinePassEntry& entry, FramePipelinePassFlags flags)
+			{
+				entry.pipelinePassList->EnablePassFlags(entry.passIndex, flags);
 			},
 
 			"Input", [](PipelinePassEntry& entry, std::string_view inputName, sol::this_state L)
@@ -363,6 +394,9 @@ namespace Nz
 					if (sol::optional<PipelinePassAttachment> outputAttachment = depthStencilTable["Output"])
 						passList.SetPassDepthStencilOutput(passId, outputAttachment->attachmentIndex);
 				}
+
+				if (sol::optional<FramePipelinePassFlags> passFlags = parameters["Flags"])
+					passList.EnablePassFlags(passId, *passFlags);
 
 				return PipelinePassEntry{ &passList, implIndex, passId };
 			},

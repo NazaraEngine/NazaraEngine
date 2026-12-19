@@ -17,7 +17,8 @@ return function (config)
 				Attachment = forwardOutput,
 				Clear = ClearColor.Viewer
 			}
-		}
+		},
+		Flags = FramePipelinePassFlags.LightShadowing
 	})
 
 	local toneMappingOutput
