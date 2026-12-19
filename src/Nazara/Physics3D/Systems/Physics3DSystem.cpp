@@ -58,6 +58,9 @@ namespace Nz
 				auto& rigidBodyData = m_rigidBodyObserver.Get(entity);
 				rigidBodyData.onNodeInvalidation.Connect(entityNode.OnNodeInvalidation, [this, entity](const Nz::Node* node)
 				{
+					if (!m_registry.valid(entity))
+						return; //< It seems the callback may be called on entity destruction before OnEntityRemove is called
+
 					RigidBody3DComponent& entityBody = m_registry.get<RigidBody3DComponent>(entity);
 					entityBody.TeleportTo(node->GetGlobalPosition(), node->GetGlobalRotation());
 				});
