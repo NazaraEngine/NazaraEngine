@@ -22,7 +22,7 @@ namespace Nz
 		public:
 			struct Stage;
 
-			bool Create(Vk::Device& device, nzsl::ShaderStageTypeFlags shaderStages, nzsl::Ast::Module&& shaderModule, const nzsl::BackendParameters& parameters);
+			bool Create(Vk::Device& device, nzsl::ShaderStageTypeFlags shaderStages, nzsl::Ast::Module&& shaderModule, nzsl::BackendParameters parameters);
 			bool Create(Vk::Device& device, nzsl::ShaderStageTypeFlags shaderStages, ShaderLanguage lang, const void* source, std::size_t sourceSize, const nzsl::BackendParameters& parameters);
 
 			inline const Vk::ShaderModule& GetHandle() const;

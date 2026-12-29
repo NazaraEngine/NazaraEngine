@@ -57,12 +57,17 @@ namespace Nz
 		};
 	}
 
-	bool VulkanShaderModule::Create(Vk::Device& device, nzsl::ShaderStageTypeFlags shaderStages, nzsl::Ast::Module&& shaderModule, const nzsl::BackendParameters& parameters)
+	bool VulkanShaderModule::Create(Vk::Device& device, nzsl::ShaderStageTypeFlags shaderStages, nzsl::Ast::Module&& shaderModule, nzsl::BackendParameters parameters)
 	{
 		nzsl::SpirvWriter::Environment env;
 
 		nzsl::SpirvWriter writer;
 		writer.SetEnv(env);
+
+		// There was a report of a bug in certain AMD driver version when dead code isn't removed
+		// (const array billboardPos causing "Linking globals named 'billboardPos': symbol multiply defined")
+		// (found in 32.0.31044.3001 by @Arthaiir, not reproduced in 32.0.32031.5009)
+		parameters.backendPasses |= nzsl::BackendPass::RemoveDeadCode;
 
 		std::vector<UInt32> code = writer.Generate(shaderModule, parameters);
 		return Create(device, shaderStages, ShaderLanguage::SpirV, code.data(), code.size() * sizeof(UInt32), {});
